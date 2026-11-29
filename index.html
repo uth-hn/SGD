@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Empresa · SGD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo sobria, oscura, de lectura rápida.
+   IDEA: sala de control de una plataforma de contenidos: negro profundo, un solo rojo que señala lo activo.
+   PICTURE: el propio sistema (listados, formularios y tablero) es la imagen.
+   COLOUR and TYPE: negro #000/#141414/#221F1F, rojo #E50914 (#B20710 profundo), blanco cálido #F5F5F1; Inter.
+   LAYOUT: encabezado fijo, menú acordeón a la izquierda, administración al centro-derecha, pie de página. */
+:root{color-scheme:dark;--rojo:#E50914;--rojo2:#F6121D;--rojoP:#B20710;--negro:#000;--fondo:#141414;--carbon:#221F1F;--linea:#2a2a2a;--blanco:#F5F5F1;--gris:#9a9a9a;--gris2:#6b6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--blanco);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.oculto{display:none!important}
+/* ---------- Login ---------- */
+#login{display:flex;min-height:100vh}
+.l-izq{width:40%;background:var(--negro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 24px;text-align:center}
+.l-izq h1{margin:6px 0 0;font-size:34px;font-weight:600;letter-spacing:.5px;line-height:1.05}
+.l-izq p{margin:0;color:var(--gris)}
+.l-raya{width:56px;height:4px;background:var(--rojo);border-radius:2px}
+.l-der{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.l-form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+.l-form h2{margin:0;font-size:30px;font-weight:600}
+.l-sub{color:var(--gris);margin-top:-10px}
+.campo label{display:block;font-size:13px;color:#bdbdbd;margin-bottom:6px}
+.caja{display:flex;align-items:center;gap:10px;background:var(--carbon);border:1px solid #333;border-radius:6px;padding:0 12px;height:48px}
+.caja:focus-within{border-color:var(--rojo)}
+.caja input{flex:1;background:none;border:0;outline:0;font-size:16px;height:100%}
+.caja .i{color:var(--gris)}
+.ojo{background:none;border:0;color:var(--gris);cursor:pointer;padding:6px;display:flex}
+.l-fila{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#bdbdbd;gap:10px;flex-wrap:wrap}
+.l-fila label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.l-fila input{accent-color:var(--rojo);width:16px;height:16px}
+.enlace{background:none;border:0;color:#bdbdbd;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.enlace:hover{color:var(--blanco)}
+.btn-rojo{background:var(--rojo);color:#fff;border:0;border-radius:6px;height:48px;font-weight:600;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-rojo:hover{background:var(--rojo2)}
+.btn-rojo:disabled{opacity:.6;cursor:wait}
+.aviso{font-size:13px;padding:10px 12px;border-radius:6px;background:#2a0d0f;color:#ff9a9f;border:1px solid #5a1418}
+.aviso.info{background:#1f1f1f;color:#cfcfcf;border-color:#333}
+.l-pie{color:var(--gris2);font-size:12px;text-align:center}
+.demo{border-top:1px solid var(--linea);padding-top:14px;font-size:13px;color:var(--gris);display:flex;flex-direction:column;gap:8px}
+.demo div{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- Portal ---------- */
+#app{display:flex;flex-direction:column;min-height:100vh}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;background:var(--negro);padding:0 18px;height:60px;border-bottom:1px solid var(--carbon)}
+.marca{display:flex;align-items:center;gap:10px;cursor:pointer}
+.marca b{font-weight:600;font-size:17px;white-space:nowrap}
+.marca span{color:var(--gris);font-size:13px}
+.h-iconos{margin-left:auto;display:flex;align-items:center;gap:4px}
+.ib{position:relative;background:none;border:0;color:#cfcfcf;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib:hover{background:var(--carbon);color:#fff}
+.ib:focus-visible,.btn:focus-visible,.m-seg:focus-visible,.m-op:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+.punto{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:var(--rojo);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.avatar{width:34px;height:34px;border-radius:6px;background:var(--rojo);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.menu-usr{position:absolute;right:12px;top:58px;background:#1b1b1b;border:1px solid #333;border-radius:8px;min-width:230px;padding:8px;z-index:40}
+.menu-usr p{margin:4px 8px 10px;font-size:13px;color:var(--gris)}
+.menu-usr p b{display:block;color:var(--blanco);font-size:15px;font-weight:500}
+#btnMenu{display:none}
+.cuerpo{flex:1;display:flex;min-height:0}
+nav{width:250px;background:var(--negro);padding:12px 0;overflow-y:auto;flex:none}
+.m-seg{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-left:3px solid transparent;color:#bdbdbd;padding:11px 16px;cursor:pointer;text-align:left;font-size:15px}
+.m-seg:hover{color:#fff;background:#111}
+.m-seg.act{color:#fff;background:var(--carbon);border-left-color:var(--rojo)}
+.m-seg .flecha{margin-left:auto;transition:transform .2s}
+.m-seg.abierto .flecha{transform:rotate(180deg)}
+.m-ops{display:none;padding:2px 0 8px}
+.m-ops.abierto{display:block}
+.m-op{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:#8f8f8f;padding:8px 16px 8px 47px;cursor:pointer;text-align:left;font-size:14px}
+.m-op .i{width:16px;height:16px}
+.m-op:hover{color:#fff}
+.m-op.act{color:#fff;font-weight:500}
+.m-op.act .i{color:var(--rojo)}
+.m-titulo{font-size:11px;color:var(--gris2);padding:4px 16px 8px;letter-spacing:.3px}
+main{flex:1;padding:24px clamp(14px,2.4vw,32px) 32px;overflow-x:hidden}
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cab h1{margin:0;font-size:26px;font-weight:600;line-height:1.1}
+.etq{font-size:12px;padding:3px 9px;border-radius:4px;background:var(--carbon);color:#cfcfcf}
+.cab .der{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:6px;border:1px solid #3a3a3a;background:var(--carbon);color:var(--blanco);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#555;background:#2b2727}
+.btn.p{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn.p:hover{background:var(--rojo2)}
+.btn .i{width:18px;height:18px}
+.btn:disabled{opacity:.45;cursor:default}
+.barra{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.barra .caja{height:42px;flex:1;max-width:420px}
+.barra .caja input{font-size:15px}
+.ayuda{font-size:13px;color:var(--gris);margin:-6px 0 12px}
+.tabla-w{background:var(--negro);border-radius:10px;border:1px solid var(--carbon);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--linea);white-space:nowrap}
+th{color:var(--gris);font-weight:500;font-size:12.5px;cursor:pointer;user-select:none;background:#0a0a0a;position:sticky;top:0}
+th:hover{color:#fff}
+th .ord{color:var(--rojo)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#101010}
+tbody tr.sel{cursor:pointer}
+tbody tr.sel:hover{background:#1c1212}
+td.acc{text-align:right;width:1%}
+.acc .ib{width:36px;height:36px;display:inline-flex}
+.acc .ib.del:hover{color:var(--rojo)}
+.est{display:inline-block;font-size:12px;padding:2px 9px;border-radius:4px;background:#262626;color:#e6e6e6}
+.est.mal{background:#3a0c10;color:#ff8a90}
+.est.med{background:#2a1a1a;color:#f0b3b5;border:1px solid #5a2326}
+.pag{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;color:var(--gris);font-size:13px;flex-wrap:wrap}
+.pag div{display:flex;gap:6px}
+.vacio{padding:42px 20px;text-align:center;color:var(--gris)}
+.vacio b{display:block;color:var(--blanco);font-size:17px;font-weight:500;margin-bottom:6px}
+.carga{padding:40px;text-align:center;color:var(--gris)}
+.giro{width:26px;height:26px;border:3px solid #333;border-top-color:var(--rojo);border-radius:50%;margin:0 auto 10px;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+/* formulario */
+.form{background:var(--negro);border:1px solid var(--carbon);border-radius:10px;padding:22px;max-width:980px}
+.rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.rejilla .ancho{grid-column:1/-1}
+.form .campo input,.form .campo select,.form .campo textarea{width:100%;height:44px;background:var(--carbon);border:1px solid #333;border-radius:6px;padding:0 12px;font-size:16px;outline:0}
+.form .campo textarea{height:84px;padding:10px 12px;resize:vertical}
+.form .campo input:focus,.form .campo select:focus,.form .campo textarea:focus{border-color:var(--rojo)}
+.form .campo input[readonly]{background:#151515;color:#bdbdbd;border-style:dashed}
+.form .campo small{display:block;color:var(--gris2);font-size:12px;margin-top:5px}
+.req{color:var(--rojo)}
+.sep{grid-column:1/-1;border-top:1px solid var(--linea);padding-top:14px;margin-top:4px;font-size:13px;color:var(--gris)}
+.form-pie{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.err{color:#ff8a90;font-size:12px;margin-top:5px}
+/* tablero */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--negro);border-radius:10px;padding:18px;border:1px solid var(--carbon);border-top:3px solid #3a3a3a}
+.kpi.r{border-top-color:var(--rojo)}
+.kpi .k1{color:var(--gris);font-size:13px}
+.kpi .k2{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .k3{color:var(--gris);font-size:12.5px}
+.pan2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel{background:var(--negro);border:1px solid var(--carbon);border-radius:10px;padding:18px}
+.panel h3{margin:0 0 14px;font-size:15px;font-weight:600}
+.barras{display:flex;align-items:flex-end;gap:10px;height:220px;border-bottom:1px solid #333;padding:0 4px}
+.mes{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.par{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}
+.par div{width:min(16px,38%);border-radius:3px 3px 0 0;min-height:2px}
+.par .v{background:var(--rojo)}.par .g{background:#5c5c5c}
+.meses{display:flex;gap:10px;padding:6px 4px 0}
+.meses span{flex:1;text-align:center;font-size:12px;color:var(--gris)}
+.ley{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:var(--gris)}
+.ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.apilada{display:flex;height:18px;border-radius:4px;overflow:hidden;margin-bottom:14px;background:#222}
+.fila-e{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--linea);font-size:14px}
+.fila-e span:last-child{font-variant-numeric:tabular-nums}
+.nota{color:var(--gris);font-size:13px;margin-top:12px}
+.tip{position:absolute;pointer-events:none;background:#000;border:1px solid #444;border-radius:6px;padding:6px 9px;font-size:12px;white-space:nowrap;z-index:50}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--negro);color:var(--gris2);font-size:12.5px;padding:12px 18px;border-top:1px solid var(--carbon)}
+/* modal y avisos */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal{background:#181818;border:1px solid #333;border-radius:10px;max-width:440px;width:100%;padding:22px}
+.modal h3{margin:0 0 8px;font-size:19px;font-weight:600}
+.modal p{margin:0 0 6px;color:#cfcfcf}
+.modal .form-pie{margin-top:18px}
+#toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:70}
+.toast{background:#1b1b1b;border:1px solid #333;border-left:4px solid #8a8a8a;border-radius:6px;padding:11px 14px;max-width:360px;font-size:14px}
+.toast.ok{border-left-color:#e0e0e0}.toast.mal{border-left-color:var(--rojo)}
+#cortina{display:none}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pan2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+ #btnMenu{display:flex}
+ nav{position:fixed;top:60px;bottom:0;left:0;z-index:35;transform:translateX(-100%);transition:transform .2s;width:270px}
+ nav.ver{transform:none}
+ #cortina.ver{display:block;position:fixed;inset:60px 0 0 0;background:rgba(0,0,0,.6);z-index:34}
+ .marca span{display:none}
+}
+@media(max-width:640px){
+ #login{flex-direction:column}
+ .l-izq{width:100%;padding:28px 20px;flex-direction:row;justify-content:center;gap:14px;text-align:left}
+ .l-izq h1{font-size:24px;margin:0}.l-izq .l-raya,.l-izq p.lema{display:none}
+ .l-izq svg{width:56px;height:56px}
+ .rejilla{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:minmax(0,1fr)}
+ .h-iconos .ib.opc{display:none}
+ header{gap:6px;padding:0 8px}
+ main{padding:18px 12px 28px}
+ .cab h1{font-size:22px}
+ .barras{height:170px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ======================= INICIO DE SESIÓN ======================= -->
+<section id="login">
+  <div class="l-izq">
+    <span id="logoGrande"></span>
+    <div>
+      <h1>Mi Empresa</h1>
+      <p class="lema">Sistema Gestor de Datos</p>
+    </div>
+    <div class="l-raya"></div>
+  </div>
+  <div class="l-der">
+    <form class="l-form" id="formLogin" novalidate>
+      <h2>Iniciar sesión</h2>
+      <div class="l-sub">Ingrese sus credenciales para continuar</div>
+      <div class="campo">
+        <label for="lgUsuario">Usuario</label>
+        <div class="caja"><span data-i="user"></span><input id="lgUsuario" autocomplete="username" placeholder="jperez"></div>
+      </div>
+      <div class="campo">
+        <label for="lgClave">Contraseña</label>
+        <div class="caja"><span data-i="lock"></span><input id="lgClave" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="ojo" id="btnOjo" aria-label="Mostrar contraseña"><span data-i="eye"></span></button></div>
+      </div>
+      <div class="l-fila">
+        <label><input type="checkbox" id="lgRecordar"> Recordar usuario</label>
+        <button type="button" class="enlace" id="btnOlvido">¿Olvidó su contraseña?</button>
+      </div>
+      <div id="lgMsg" class="oculto"></div>
+      <button class="btn-rojo" id="btnAcceder" type="submit">Acceder</button>
+      <div class="demo" id="cajaDemo">
+        <span>¿Solo quiere conocer el portal? Entre en modo demostración con datos de ejemplo:</span>
+        <div><button type="button" class="btn" data-demo="Administrador">Demo como Administrador</button><button type="button" class="btn" data-demo="Asistente">Demo como Asistente</button></div>
+      </div>
+      <div class="l-pie">© 2026 Mi Empresa · v1.0</div>
+    </form>
+  </div>
+</section>
+
+<!-- ======================= PORTAL ======================= -->
+<section id="app" class="oculto">
+  <header>
+    <button class="ib" id="btnMenu" aria-label="Abrir menú"><span data-i="menu"></span></button>
+    <div class="marca" id="marca" title="Inicio"><span id="logoChico"></span><b>Mi Empresa</b><span>Sistema Gestor de Datos</span></div>
+    <div class="h-iconos">
+      <button class="ib" id="hInicio" aria-label="Inicio" title="Inicio"><span data-i="home"></span></button>
+      <button class="ib" id="hBuscar" aria-label="Buscar" title="Buscar"><span data-i="search"></span></button>
+      <button class="ib opc" id="hNuevo" aria-label="Nuevo registro" title="Nuevo registro"><span data-i="plus"></span></button>
+      <button class="ib opc" id="hTablero" aria-label="Tablero financiero" title="Tablero financiero"><span data-i="chart"></span></button>
+      <button class="ib" id="hAvisos" aria-label="Notificaciones" title="Notificaciones"><span data-i="bell"></span><span class="punto oculto" id="hPunto"></span></button>
+      <button class="ib" id="hUsuario" aria-label="Mi cuenta" title="Mi cuenta"><span class="avatar" id="hAvatar">--</span></button>
+    </div>
+    <div class="menu-usr oculto" id="menuUsr">
+      <p><b id="muNombre"></b><span id="muRol"></span></p>
+      <button class="btn" style="width:100%" id="btnSalir"><span data-i="logout"></span>Cerrar sesión</button>
+    </div>
+  </header>
+  <div class="cuerpo">
+    <nav id="nav" aria-label="Menú principal"></nav>
+    <div id="cortina"></div>
+    <main id="main"></main>
+  </div>
+  <footer>
+    <span id="pieIzq">SGD v1.0 · Conectado a base datos SGD</span>
+    <span id="pieDer"></span>
+  </footer>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+{
+/* =====================================================================
+   1. CONFIGURACIÓN
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyu7wJ9kmD6S-UkZNFkV763SgL68khE1g-Owf7-YqCESCkYnZ0V1FU3XBlK3BLAMJvr/exec';
+const DEMO_HABILITADO = true;          // muestra los botones de modo demostración en el inicio de sesión
+const TAM_PAGINA = 15;
+// Hojas que el rol Asistente NO ve en el menú
+const OCULTAS_ASISTENTE = ['Facturas', 'Gastos', 'usuarios'];
+
+/* =====================================================================
+   2. ÍCONOS (trazos SVG propios)
+   ===================================================================== */
+const ICON = {
+  home:'M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+  search:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M21 21l-6-6',
+  plus:'M12 5v14M5 12h14',
+  chart:'M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z',
+  bell:'M10 5a2 2 0 1 1 4 0 7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1',
+  user:'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2',
+  users:'M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85',
+  package:'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3M12 12l8-4.5M12 12v9M12 12L4 7.5',
+  truck:'M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 17H3V6a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5',
+  cart:'M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 17H6V3H4M6 5l14 1-1 7H6',
+  invoice:'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 7h1M9 13h6M13 17h2',
+  receipt:'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2M14 8h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3H10m2 0v1.5m0-9V8',
+  warehouse:'M3 21V8l9-4 9 4v13M13 13h4v8H7v-6h6M13 21v-9a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3',
+  lock:'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM11 16a1 1 0 1 0 2 0 1 1 0 0 0-2 0M8 11V7a4 4 0 1 1 8 0v4',
+  list:'M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',
+  edit:'M7 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1M20.4 6.6a2.1 2.1 0 0 0-3-3L9 12v3h3zM16 5l3 3',
+  trash:'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3',
+  chev:'M6 9l6 6 6-6',
+  eye:'M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6',
+  menu:'M4 6h16M4 12h16M4 18h16',
+  x:'M18 6L6 18M6 6l12 12',
+  logout:'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3',
+  refresh:'M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
+  left:'M15 6l-6 6 6 6', right:'M9 6l6 6-6 6', save:'M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M10 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 4v4H8V4'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const logo = s => `<svg width="${s}" height="${s}" viewBox="0 0 84 84" role="img" aria-label="Mi Empresa"><rect x="2" y="2" width="80" height="80" rx="18" fill="#E50914"/><ellipse cx="42" cy="26" rx="22" ry="8" fill="#fff"/><path d="M20 26v10c0 4.4 9.8 8 22 8s22-3.6 22-8V26" fill="none" stroke="#fff" stroke-width="5"/><path d="M20 40v10c0 4.4 9.8 8 22 8s22-3.6 22-8V40" fill="none" stroke="#fff" stroke-width="5"/><path d="M20 54v6c0 4.4 9.8 8 22 8s22-3.6 22-8v-6" fill="none" stroke="#B20710" stroke-width="5"/></svg>`;
+
+/* =====================================================================
+   3. DEFINICIÓN DE TABLAS (espejo de la API)
+   tipos: text, email, tel, number, money, percent, date, select, ref, password, textarea
+   ===================================================================== */
+const DEPTOS = ['Atlántida','Choluteca','Colón','Comayagua','Copán','Cortés','El Paraíso','Francisco Morazán','Gracias a Dios','Intibucá','Islas de la Bahía','La Paz','Lempira','Ocotepeque','Olancho','Santa Bárbara','Valle','Yoro'];
+const PAGO = ['Transferencia','Tarjeta','Cheque','Efectivo','Crédito'];
+const F = (n, l, t = 'text', x = {}) => Object.assign({ n, l, t }, x);
+const T = {
+  Clientes: { titulo:'Clientes', sing:'cliente', icono:'users', claves:['ClienteID'],
+    cols:['ClienteID','Nombre_RazonSocial','Tipo','Ciudad','Telefono','LimiteCredito','Estado'],
+    campos:[F('ClienteID','Código','text',{auto:1}), F('Nombre_RazonSocial','Nombre o razón social','text',{req:1,ancho:1}),
+      F('RTN_Identidad','RTN o identidad'), F('Tipo','Tipo','select',{op:['Empresa','Persona']}), F('Contacto','Persona de contacto'),
+      F('Telefono','Teléfono','tel'), F('Email','Correo electrónico','email'), F('Ciudad','Ciudad'), F('Departamento','Departamento','select',{op:DEPTOS}),
+      F('Direccion','Dirección','text',{ancho:1}), F('Estado','Estado','select',{op:['Activo','Inactivo']}), F('LimiteCredito','Límite de crédito (L)','money'), F('FechaRegistro','Fecha de registro','date')] },
+  Productos: { titulo:'Productos', sing:'producto', icono:'package', claves:['ProductoID'],
+    cols:['ProductoID','SKU','NombreProducto','Categoria','PrecioVenta','StockActual','Estado'],
+    campos:[F('ProductoID','Código','text',{auto:1}), F('SKU','SKU'), F('NombreProducto','Nombre del producto','text',{req:1,ancho:1}), F('Categoria','Categoría'),
+      F('UnidadMedida','Unidad de medida','select',{op:['Unidad','Caja','Paquete','Docena','Kilogramo','Litro']}), F('ProveedorPrincipalID','Proveedor principal','ref',{ref:'Proveedores'}),
+      F('CostoUnitario','Costo unitario (L)','money'), F('PrecioVenta','Precio de venta (L)','money'), F('StockActual','Stock actual','number'),
+      F('Impuesto','Impuesto','select',{op:['Gravado','Exento']}), F('Estado','Estado','select',{op:['Activo','Inactivo']}), F('Ubicacion','Ubicación en bodega')] },
+  Proveedores: { titulo:'Proveedores', sing:'proveedor', icono:'truck', claves:['ProveedorID'],
+    cols:['ProveedorID','RazonSocial','Contacto','Telefono','Ciudad','Moneda','Estado'],
+    campos:[F('ProveedorID','Código','text',{auto:1}), F('RazonSocial','Razón social','text',{req:1,ancho:1}), F('RTN','RTN'), F('Contacto','Persona de contacto'),
+      F('Telefono','Teléfono','tel'), F('TelefonoAlterno','Teléfono alterno','tel'), F('Email','Correo electrónico','email'), F('Ciudad','Ciudad'),
+      F('CondicionesPago','Condiciones de pago','select',{op:['Contado','Crédito 15 días','Crédito 20 días','Crédito 30 días','Crédito 45 días','Crédito 60 días']}),
+      F('Moneda','Moneda','select',{op:['HNL','USD']}), F('Estado','Estado','select',{op:['Activo','Inactivo']}), F('CuentaReferencia','Cuenta de referencia (enmascarada)')] },
+  Pedidos: { titulo:'Pedidos', sing:'línea de pedido', fem:1, icono:'cart', claves:['PedidoID','ProductoID'], calc:'pedido',
+    cols:['PedidoID','FechaPedido','ClienteID','ProductoID','Cantidad','TotalLinea','Estado'],
+    campos:[F('PedidoID','Número de pedido','text',{opc:1,ayuda:'Déjelo vacío para crear un pedido nuevo; escriba un número existente para agregarle otra línea.'}),
+      F('FechaPedido','Fecha del pedido','date'), F('ClienteID','Cliente','ref',{ref:'Clientes',req:1}), F('ProductoID','Producto','ref',{ref:'Productos',req:1,clave:1}),
+      F('Cantidad','Cantidad','number',{req:1}), F('PrecioUnitario','Precio unitario (L)','money',{req:1}), F('Descuento','Descuento (%)','percent'),
+      F('TasaImpuesto','Tasa de impuesto (%)','percent'), F('Estado','Estado','select',{op:['Pendiente','Entregado','Facturado','Cancelado']}),
+      F('FechaEntrega','Fecha de entrega','date'), F('VendedorID','Vendedor (código)'),
+      F('Subtotal','Subtotal (L)','money',{calc:1}), F('MontoDescuento','Monto de descuento (L)','money',{calc:1}), F('Impuesto','Impuesto (L)','money',{calc:1}), F('TotalLinea','Total de la línea (L)','money',{calc:1})] },
+  Facturas: { titulo:'Facturas', sing:'factura', fem:1, icono:'invoice', claves:['FacturaID'], calc:'factura',
+    cols:['FacturaID','CAI_NumeroFactura','FechaEmision','ClienteID','TotalFactura','SaldoPendiente','Estado'],
+    campos:[F('FacturaID','Código','text',{auto:1}), F('CAI_NumeroFactura','Número de factura (CAI)'), F('FechaEmision','Fecha de emisión','date'), F('FechaVencimiento','Fecha de vencimiento','date'),
+      F('PedidoID','Pedido','ref',{ref:'Pedidos',req:1}), F('ClienteID','Cliente','ref',{ref:'Clientes',req:1}), F('Subtotal','Subtotal (L)','money'), F('Impuesto','Impuesto (L)','money'),
+      F('MontoPagado','Monto pagado (L)','money'), F('Estado','Estado','select',{op:['Pendiente','Parcial','Pagada','Vencida','Anulada']}), F('FechaPago','Fecha de pago','date'), F('MetodoPago','Método de pago','select',{op:PAGO}),
+      F('TotalFactura','Total de la factura (L)','money',{calc:1}), F('SaldoPendiente','Saldo pendiente (L)','money',{calc:1})] },
+  Gastos: { titulo:'Gastos', sing:'gasto', icono:'receipt', claves:['GastoID'], calc:'gasto',
+    cols:['GastoID','Fecha','Categoria','Descripcion','Beneficiario','Total','Estado'],
+    campos:[F('GastoID','Código','text',{auto:1}), F('Fecha','Fecha','date',{req:1}), F('Categoria','Categoría','text',{req:1}), F('Descripcion','Descripción','text',{ancho:1}),
+      F('Beneficiario','Beneficiario'), F('Documento','Documento de respaldo'), F('Subtotal','Subtotal (L)','money',{req:1}), F('Impuesto','Impuesto (L)','money'),
+      F('MetodoPago','Método de pago','select',{op:PAGO}), F('CentroCosto','Centro de costo','select',{op:['Administración','Ventas','Logística','Operaciones','Recursos Humanos']}),
+      F('Estado','Estado','select',{op:['Pendiente','Pagado','Anulado']}), F('Total','Total (L)','money',{calc:1})] },
+  ComprasProveedores: { titulo:'Compras', sing:'línea de compra', fem:1, icono:'warehouse', claves:['CompraID','ProductoID'], calc:'compra',
+    cols:['CompraID','FechaCompra','ProveedorID','ProductoID','Cantidad','TotalCompra','Estado'],
+    campos:[F('CompraID','Número de compra','text',{opc:1,ayuda:'Déjelo vacío para crear una compra nueva; escriba un número existente para agregarle otra línea.'}),
+      F('FechaCompra','Fecha de compra','date'), F('ProveedorID','Proveedor','ref',{ref:'Proveedores',req:1}), F('ProductoID','Producto','ref',{ref:'Productos',req:1,clave:1}),
+      F('Cantidad','Cantidad','number',{req:1}), F('CostoUnitario','Costo unitario (L)','money',{req:1}), F('TasaImpuesto','Tasa de impuesto (%)','percent'),
+      F('NumeroFacturaProveedor','Factura del proveedor'), F('Estado','Estado','select',{op:['Pendiente','Recibida','Cancelada']}), F('FechaRecepcion','Fecha de recepción','date'),
+      F('FormaPago','Forma de pago','select',{op:['Contado','Crédito','Transferencia']}),
+      F('Subtotal','Subtotal (L)','money',{calc:1}), F('Impuesto','Impuesto (L)','money',{calc:1}), F('TotalCompra','Total de la compra (L)','money',{calc:1})] },
+  usuarios: { titulo:'Usuarios', sing:'usuario', icono:'lock', claves:['UsuarioID'],
+    cols:['UsuarioID','NombreUsuario','CodigoUsuario','Usuario','FechaIngreso','Rol'],
+    campos:[F('UsuarioID','Código','text',{auto:1}), F('NombreUsuario','Nombre completo','text',{req:1}), F('CodigoUsuario','Código de empleado'), F('Usuario','Usuario de acceso','text',{req:1}),
+      F('Contrasena','Contraseña','password',{req:1,ayuda:'Mínimo 6 caracteres. Al modificar, déjela vacía para conservar la actual.'}), F('FechaIngreso','Fecha de ingreso','date'),
+      F('Rol','Rol','select',{op:['Administrador','Asistente'],req:1})] }
+};
+const ORDEN_MENU = ['Clientes','Productos','Proveedores','Pedidos','Facturas','Gastos','ComprasProveedores','usuarios'];
+const nuevoTxt = cfg => (cfg.fem ? 'Nueva ' : 'Nuevo ') + cfg.sing;
+const campo = (tabla, n) => T[tabla].campos.find(c => c.n === n);
+
+/* =====================================================================
+   4. UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (typeof v === 'number') return v; const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; };
+const tasa = v => { if (v === '' || v == null) return 0; const n = num(v); return (String(v).includes('%') || n > 1) ? n / 100 : n; };
+const red = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const lps = v => 'L ' + num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const lpsCorto = v => { const n = num(v); return n >= 1e6 ? 'L ' + (n / 1e6).toFixed(2) + ' M' : lps(n); };
+const pct = v => (tasa(v) * 100).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%';
+const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const sesGuardar = v => { try { v ? sessionStorage.setItem('sgd_sesion', JSON.stringify(v)) : sessionStorage.removeItem('sgd_sesion'); } catch (e) {} };
+const sesLeer = () => { try { return JSON.parse(sessionStorage.getItem('sgd_sesion') || 'null'); } catch (e) { return null; } };
+function pintarIconos(raiz) { (raiz || document).querySelectorAll('[data-i]').forEach(e => { e.outerHTML = ic(e.dataset.i); }); }
+function toast(msg, tipo = 'ok') {
+  const t = document.createElement('div'); t.className = 'toast ' + tipo; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), tipo === 'mal' ? 6500 : 3500);
+}
+function fmtCelda(tabla, n, v) {
+  const c = campo(tabla, n);
+  if (v === '' || v == null) return '<span style="color:#555">—</span>';
+  if (c && c.t === 'money') return esc(lps(v));
+  if (c && c.t === 'percent') return esc(pct(v));
+  if (n === 'Estado' || n === 'Rol') {
+    const s = String(v); const cl = /^(Vencida|Inactivo|Cancelad|Anulad)/.test(s) ? 'mal' : /^(Parcial|Pendiente)/.test(s) ? 'med' : '';
+    return `<span class="est ${cl}">${esc(s)}</span>`;
+  }
+  return esc(v);
+}
+const esNum = (tabla, n) => { const c = campo(tabla, n); return c && ['money','number','percent'].includes(c.t); };
+
+/* Cálculos (iguales a los del Apps Script; se usan para la vista previa) */
+const CALC = {
+  pedido(r) { const s = num(r.Cantidad) * num(r.PrecioUnitario), d = s * tasa(r.Descuento), i = (s - d) * tasa(r.TasaImpuesto);
+    r.Subtotal = red(s); r.MontoDescuento = red(d); r.Impuesto = red(i); r.TotalLinea = red(s - d + i); },
+  compra(r) { const s = num(r.Cantidad) * num(r.CostoUnitario), i = s * tasa(r.TasaImpuesto);
+    r.Subtotal = red(s); r.Impuesto = red(i); r.TotalCompra = red(s + i); },
+  factura(r) { const t = num(r.Subtotal) + num(r.Impuesto); r.TotalFactura = red(t); r.SaldoPendiente = red(t - num(r.MontoPagado)); },
+  gasto(r) { r.Total = red(num(r.Subtotal) + num(r.Impuesto)); }
+};
+
+/* =====================================================================
+   5. CONEXIÓN CON LA API (real o demostración)
+   ===================================================================== */
+const S = { token: null, usuario: null, demo: false, refs: {}, vista: null, lista: {} };
+
+async function api(accion, p = {}) {
+  if (S.demo) return DEMO.llamar(accion, p);
+  let r;
+  try {
+    const resp = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ accion, token: S.token }, p)), redirect: 'follow' });
+    r = await resp.json();
+  } catch (e) {
+    const err = new Error('No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.'); err.red = true; throw err;
+  }
+  if (!r.ok) {
+    if (r.codigo === 401 && accion !== 'login') { cerrarSesion(true); }
+    const err = new Error(r.error || 'Ocurrió un error.'); err.codigo = r.codigo; throw err;
+  }
+  return r.datos;
+}
+
+/* ---------- Modo demostración: datos de ejemplo en memoria ---------- */
+const DEMO = (() => {
+  const d = {
+    Clientes: [
+      ['CLI-0001','Distribuidora El Roble S. de R.L.','RTN-08011999123456','Empresa','Ana López','+504 9988-1101','compras@elroble.example','Tegucigalpa','Francisco Morazán','Col. Palmira','Activo',50000,'2025-01-15'],
+      ['CLI-0002','Comercial Valle Verde','RTN-05011998111223','Empresa','Carlos Mejía','+504 9977-2202','pedidos@valleverde.example','San Pedro Sula','Cortés','Barrio Río de Piedras','Activo',75000,'2025-02-03'],
+      ['CLI-0003','Farmacia Salud Total','RTN-08011997122334','Empresa','Marta Rivera','+504 9966-3303','admin@saludtotal.example','Comayagüela','Francisco Morazán','Col. Kennedy, bloque 4','Activo',35000,'2025-02-20'],
+      ['CLI-0004','Café Montaña Clara','RTN-14011996133445','Empresa','José Castillo','+504 9955-4404','ventas@montanaclara.example','Santa Rosa de Copán','Copán','Barrio El Carmen','Activo',40000,'2025-03-08'],
+      ['CLI-0005','Hotel Bahía Azul','RTN-01011995144556','Empresa','Lucía Flores','+504 9944-5505','compras@bahiaazul.example','La Ceiba','Atlántida','Zona Viva','Activo',90000,'2025-03-21'],
+      ['CLI-0006','Ferretería La Central','RTN-18041994155667','Empresa','Óscar Paz','+504 9933-6606','bodega@lacentral.example','Choluteca','Choluteca','Barrio El Centro','Inactivo',60000,'2025-04-02']],
+    Productos: [
+      ['PROD-0001','PAP-A4-001','Resma papel carta 75 g','Papelería','Unidad','PROV-0001',92,135,120,'Gravado','Activo','BOD-A-01'],
+      ['PROD-0002','TON-HP-85A','Tóner compatible HP 85A','Tecnología','Unidad','PROV-0002',480,720,35,'Gravado','Activo','BOD-B-01'],
+      ['PROD-0003','LAP-14-I5','Computadora portátil 14 pulg.','Tecnología','Unidad','PROV-0002',12800,15990,8,'Gravado','Activo','BOD-B-02'],
+      ['PROD-0004','MOU-WL-01','Mouse inalámbrico','Tecnología','Unidad','PROV-0002',210,350,60,'Gravado','Activo','BOD-B-03'],
+      ['PROD-0005','CAF-500-01','Café molido premium 500 g','Alimentos','Unidad','PROV-0003',105,165,80,'Gravado','Activo','BOD-D-01'],
+      ['PROD-0006','AGU-600-24','Agua purificada 600 ml caja 24','Bebidas','Caja','PROV-0003',128,190,75,'Exento','Activo','BOD-D-03']],
+    Proveedores: [
+      ['PROV-0001','Suministros Escolares Centro','RTN-08011990101010','Laura Sierra','+504 2231-1010','ventas@secentro.example','+504 2231-1011','Tegucigalpa','Crédito 30 días','HNL','Activo','Banco ••••1020'],
+      ['PROV-0002','Tecnología Integral de Honduras','RTN-05011990202020','Eduardo Mena','+504 2550-2020','mayoreo@tecintegral.example','+504 2550-2021','San Pedro Sula','Crédito 45 días','USD','Activo','Banco ••••2040'],
+      ['PROV-0003','Alimentos Selectos S.A.','RTN-05011990404040','Marco Cáceres','+504 2510-4040','ventas@alimentoselectos.example','+504 2510-4041','San Pedro Sula','Contado','HNL','Activo','Banco ••••4080']],
+    Pedidos: [
+      ['PED-0001','2026-01-08','CLI-0001','PROD-0001',20,135,0.05,0.15,'Entregado','2026-01-10','VEN-01'],
+      ['PED-0001','2026-01-08','CLI-0001','PROD-0004',3,350,0,0.15,'Entregado','2026-01-10','VEN-01'],
+      ['PED-0002','2026-02-14','CLI-0002','PROD-0003',2,15990,0.03,0.15,'Facturado','2026-02-18','VEN-02'],
+      ['PED-0003','2026-03-22','CLI-0005','PROD-0005',30,165,0.05,0.15,'Facturado','2026-03-24','VEN-01'],
+      ['PED-0003','2026-03-22','CLI-0005','PROD-0006',20,190,0.05,0,'Facturado','2026-03-24','VEN-01'],
+      ['PED-0004','2026-04-03','CLI-0003','PROD-0002',6,720,0,0.15,'Facturado','2026-04-05','VEN-03'],
+      ['PED-0005','2026-05-11','CLI-0004','PROD-0003',1,15990,0.04,0.15,'Pendiente','2026-05-15','VEN-02']],
+    Facturas: [
+      ['FAC-0001','000-001-01-00000001','2026-01-10','2026-02-09','PED-0001','CLI-0001',3225,483.75,3708.75,'Pagada','2026-01-28','Transferencia'],
+      ['FAC-0002','000-001-01-00000002','2026-02-18','2026-03-20','PED-0002','CLI-0002',31020.6,4653.09,20000,'Parcial','2026-03-10','Transferencia'],
+      ['FAC-0003','000-001-01-00000003','2026-03-24','2026-04-23','PED-0003','CLI-0005',8312.5,705.38,9017.88,'Pagada','2026-04-20','Tarjeta'],
+      ['FAC-0004','000-001-01-00000004','2026-04-05','2026-05-05','PED-0004','CLI-0003',4320,648,0,'Vencida','','']],
+    Gastos: [
+      ['GAS-0001','2026-01-05','Alquiler','Arrendamiento oficina enero','Servicios Inmobiliarios Centro','REC-0105',25000,0,'Transferencia','Administración','Pagado'],
+      ['GAS-0002','2026-02-12','Servicios públicos','Energía eléctrica','ENEE','FAC-ENE-0226',6840,1026,'Transferencia','Administración','Pagado'],
+      ['GAS-0003','2026-03-01','Alquiler','Arrendamiento oficina marzo','Servicios Inmobiliarios Centro','REC-0301',25000,0,'Transferencia','Administración','Pagado'],
+      ['GAS-0004','2026-04-18','Publicidad','Campaña digital abril','Agencia Punto Creativo','FAC-PUB-0418',7500,1125,'Transferencia','Ventas','Pagado'],
+      ['GAS-0005','2026-05-20','Transporte','Fletes zona norte','Logística Rápida Nacional','FAC-FLE-0520',6300,945,'Crédito','Logística','Pendiente']],
+    ComprasProveedores: [
+      ['COM-0001','2026-01-03','PROV-0001','PROD-0001',150,92,0.15,'FAC-P-1001','Recibida','2026-01-06','Crédito'],
+      ['COM-0002','2026-01-09','PROV-0002','PROD-0003',10,12800,0.15,'FAC-P-2001','Recibida','2026-01-15','Transferencia'],
+      ['COM-0002','2026-01-09','PROV-0002','PROD-0004',50,210,0.15,'FAC-P-2001','Recibida','2026-01-15','Transferencia']],
+    usuarios: [
+      ['USR-0001','Usuario Administrador (demo)','AD001','admin.demo','2026-11-28','Administrador'],
+      ['USR-0002','Usuario Asistente (demo)','AS002','asistente.demo','2026-11-28','Asistente']]
+  };
+  const COLS = {
+    Clientes:['ClienteID','Nombre_RazonSocial','RTN_Identidad','Tipo','Contacto','Telefono','Email','Ciudad','Departamento','Direccion','Estado','LimiteCredito','FechaRegistro'],
+    Productos:['ProductoID','SKU','NombreProducto','Categoria','UnidadMedida','ProveedorPrincipalID','CostoUnitario','PrecioVenta','StockActual','Impuesto','Estado','Ubicacion'],
+    Proveedores:['ProveedorID','RazonSocial','RTN','Contacto','Telefono','Email','TelefonoAlterno','Ciudad','CondicionesPago','Moneda','Estado','CuentaReferencia'],
+    Pedidos:['PedidoID','FechaPedido','ClienteID','ProductoID','Cantidad','PrecioUnitario','Descuento','TasaImpuesto','Estado','FechaEntrega','VendedorID'],
+    Facturas:['FacturaID','CAI_NumeroFactura','FechaEmision','FechaVencimiento','PedidoID','ClienteID','Subtotal','Impuesto','MontoPagado','Estado','FechaPago','MetodoPago'],
+    Gastos:['GastoID','Fecha','Categoria','Descripcion','Beneficiario','Documento','Subtotal','Impuesto','MetodoPago','CentroCosto','Estado'],
+    ComprasProveedores:['CompraID','FechaCompra','ProveedorID','ProductoID','Cantidad','CostoUnitario','TasaImpuesto','NumeroFacturaProveedor','Estado','FechaRecepcion','FormaPago'],
+    usuarios:['UsuarioID','NombreUsuario','CodigoUsuario','Usuario','FechaIngreso','Rol']
+  };
+  const PREF = { Clientes:'CLI-', Productos:'PROD-', Proveedores:'PROV-', Pedidos:'PED-', Facturas:'FAC-', Gastos:'GAS-', ComprasProveedores:'COM-', usuarios:'USR-' };
+  const db = {};
+  Object.keys(d).forEach(t => { db[t] = d[t].map(f => { const o = {}; COLS[t].forEach((c, i) => o[c] = f[i]); calc(t, o); return o; }); });
+  function calc(t, o) { if (T[t].calc) CALC[T[t].calc](o); }
+  const nrm = v => String(v ?? '').trim().toLowerCase();
+  const err = (m, c) => { const e = new Error(m); e.codigo = c; return e; };
+  const busca = (t, id) => { const k = T[t].claves; const ido = typeof id === 'object' ? id : { [k[0]]: id }; return db[t].findIndex(r => k.every(c => nrm(r[c]) === nrm(ido[c]))); };
+  const limpio = (t, r) => { const o = Object.assign({}, r); if (t === 'usuarios') delete o.Contrasena; return o; };
+  function permiso(acc, t) {
+    if (S.usuario.rol === 'Administrador') return;
+    if (acc === 'eliminar') throw err('Su rol (Asistente) no tiene permiso para la acción "eliminar".', 403);
+    if (t === 'usuarios') throw err('Su rol (Asistente) no tiene acceso a la tabla "usuarios".', 403);
+  }
+  return {
+    async llamar(acc, p) {
+      await new Promise(r => setTimeout(r, 180));
+      const t = p.tabla; if (t) permiso(acc, t);
+      if (acc === 'listar') {
+        const o = p.opciones || {}; let rs = db[t].slice();
+        Object.entries(o.filtros || {}).forEach(([c, v]) => { rs = rs.filter(r => nrm(r[c]) === nrm(v)); });
+        if (o.buscar) { const q = nrm(o.buscar); rs = rs.filter(r => Object.values(r).some(v => nrm(v).includes(q))); }
+        if (o.ordenarPor) { const c = o.ordenarPor, dir = o.orden === 'desc' ? -1 : 1;
+          rs.sort((a, b) => (typeof a[c] === 'number' && typeof b[c] === 'number' ? a[c] - b[c] : String(a[c]).localeCompare(String(b[c]), 'es', { numeric: true })) * dir); }
+        const tam = o.tamano || 50, tot = rs.length, tp = Math.max(1, Math.ceil(tot / tam)), pg = Math.min(Math.max(o.pagina || 1, 1), tp);
+        return { tabla: t, total: tot, pagina: pg, tamano: tam, totalPaginas: tp, registros: rs.slice((pg - 1) * tam, pg * tam).map(r => limpio(t, r)) };
+      }
+      if (acc === 'obtener') { const i = busca(t, p.id); if (i < 0) throw err('No existe el registro.', 404); return limpio(t, db[t][i]); }
+      if (acc === 'agregar') {
+        const r = {}; COLS[t].forEach(c => r[c] = p.datos[c] ?? ''); const k = T[t].claves;
+        if (!r[k[0]]) { const max = db[t].reduce((m, x) => Math.max(m, parseInt(String(x[k[0]]).replace(/\D/g, ''), 10) || 0), 0); r[k[0]] = PREF[t] + String(max + 1).padStart(4, '0'); }
+        if (busca(t, Object.fromEntries(k.map(c => [c, r[c]]))) >= 0) throw err('Ya existe un registro con esa clave.', 409);
+        calc(t, r); db[t].push(r); return { registro: limpio(t, r), camposIgnorados: [] };
+      }
+      if (acc === 'modificar') { const i = busca(t, p.id); if (i < 0) throw err('No existe el registro.', 404);
+        Object.keys(p.datos).forEach(c => { if (!T[t].claves.includes(c)) db[t][i][c] = p.datos[c]; }); calc(t, db[t][i]); return { registro: limpio(t, db[t][i]), camposIgnorados: [] }; }
+      if (acc === 'eliminar') { const i = busca(t, p.id); if (i < 0) throw err('No existe el registro.', 404); const r = db[t].splice(i, 1)[0]; return { eliminado: true, registro: limpio(t, r) }; }
+      if (acc === 'logout') return {};
+      throw err('Acción no disponible en demostración.', 400);
+    }
+  };
+})();
+
+/* =====================================================================
+   6. INICIO DE SESIÓN
+   ===================================================================== */
+function msgLogin(texto, tipo = '') { const m = $('#lgMsg'); m.className = texto ? 'aviso ' + tipo : 'oculto'; m.textContent = texto || ''; }
+
+async function entrar(ev) {
+  ev.preventDefault();
+  const u = $('#lgUsuario').value.trim(), c = $('#lgClave').value;
+  if (!u || !c) { msgLogin('Ingrese su usuario y su contraseña.'); return; }
+  const b = $('#btnAcceder'); b.disabled = true; b.textContent = 'Verificando…'; msgLogin('');
+  try {
+    S.demo = false;
+    const r = await api('login', { usuario: u, contrasena: c });
+    guardar('sgd_usuario', $('#lgRecordar').checked ? u : null);
+    iniciarPortal({ token: r.token, usuario: r.usuario, demo: false });
+  } catch (e) {
+    msgLogin(e.red && DEMO_HABILITADO ? e.message + ' Si está viendo esta página dentro de Claude, use el modo demostración.' : e.message);
+  } finally { b.disabled = false; b.textContent = 'Acceder'; }
+}
+
+function entrarDemo(rol) {
+  iniciarPortal({ token: 'demo', demo: true, usuario: rol === 'Administrador'
+    ? { usuarioID: 'USR-0001', usuario: 'admin.demo', nombre: 'Administrador Demo', rol: 'Administrador' }
+    : { usuarioID: 'USR-0002', usuario: 'asistente.demo', nombre: 'Asistente Demo', rol: 'Asistente' } });
+}
+
+function iniciarPortal(ses) {
+  S.token = ses.token; S.usuario = ses.usuario; S.demo = !!ses.demo; S.refs = {}; S.lista = {};
+  if (!S.demo) sesGuardar(ses);
+  $('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
+  const ini = (S.usuario.nombre || S.usuario.usuario || '?').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+  $('#hAvatar').textContent = ini; $('#muNombre').textContent = S.usuario.nombre || S.usuario.usuario; $('#muRol').textContent = 'Rol: ' + S.usuario.rol;
+  $('#pieIzq').textContent = S.demo ? 'SGD v1.0 · Modo demostración (datos de ejemplo, no se guardan)' : 'SGD v1.0 · Conectado a base datos SGD';
+  $('#pieDer').textContent = 'Usuario: ' + S.usuario.usuario + ' · ' + S.usuario.rol;
+  const admin = esAdmin();
+  $('#hTablero').classList.toggle('oculto', !admin); $('#hAvisos').classList.toggle('oculto', !admin);
+  pintarMenu(); irInicio();
+}
+
+async function cerrarSesion(expirada) {
+  if (!expirada && !S.demo) { try { await api('logout'); } catch (e) {} }
+  S.token = null; S.usuario = null; S.demo = false; sesGuardar(null);
+  $('#menuUsr').classList.add('oculto'); $('#app').classList.add('oculto'); $('#login').classList.remove('oculto');
+  $('#lgClave').value = '';
+  msgLogin(expirada ? 'Su sesión expiró. Inicie sesión de nuevo.' : '', 'info');
+}
+
+/* =====================================================================
+   7. MENÚ ACORDEÓN
+   ===================================================================== */
+const esAdmin = () => S.usuario && S.usuario.rol === 'Administrador';
+const tablasVisibles = () => ORDEN_MENU.filter(t => esAdmin() || !OCULTAS_ASISTENTE.includes(t));
+const opsDe = () => [['listar','Listar','list'],['agregar','Agregar','plus'],['modificar','Modificar','edit']].concat(esAdmin() ? [['eliminar','Eliminar','trash']] : []);
+
+function pintarMenu() {
+  const ops = opsDe();
+  $('#nav').innerHTML = '<div class="m-titulo">Administración de datos</div>' + tablasVisibles().map(t => `
+    <button class="m-seg" data-seg="${t}" aria-expanded="false">${ic(T[t].icono)}<span>${esc(T[t].titulo)}</span><span class="flecha">${ic('chev')}</span></button>
+    <div class="m-ops" data-ops="${t}">${ops.map(o => `<button class="m-op" data-t="${t}" data-op="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div>`).join('');
+}
+function marcarMenu(tabla, op) {
+  document.querySelectorAll('.m-seg').forEach(b => { const on = b.dataset.seg === tabla; b.classList.toggle('act', on); });
+  document.querySelectorAll('.m-op').forEach(b => b.classList.toggle('act', b.dataset.t === tabla && b.dataset.op === op));
+  if (tabla) abrirSeg(tabla, true);
+}
+function abrirSeg(t, forzar) {
+  const seg = document.querySelector(`.m-seg[data-seg="${t}"]`), ops = document.querySelector(`.m-ops[data-ops="${t}"]`);
+  if (!seg) return; const abrir = forzar || !ops.classList.contains('abierto');
+  ops.classList.toggle('abierto', abrir); seg.classList.toggle('abierto', abrir); seg.setAttribute('aria-expanded', abrir);
+}
+function cerrarNavMovil() { $('#nav').classList.remove('ver'); $('#cortina').classList.remove('ver'); }
+
+/* =====================================================================
+   8. NAVEGACIÓN
+   ===================================================================== */
+function irInicio() { if (esAdmin()) verTablero(); else ir('Clientes', 'listar'); }
+function ir(tabla, op, extra) {
+  cerrarNavMovil(); $('#menuUsr').classList.add('oculto');
+  if (!tablasVisibles().includes(tabla)) { toast('Su rol no tiene acceso a esta sección.', 'mal'); return; }
+  if (op === 'eliminar' && !esAdmin()) { toast('Su rol no tiene permiso para eliminar.', 'mal'); return; }
+  S.vista = { tabla, op }; marcarMenu(tabla, op);
+  if (op === 'agregar') verForm(tabla, null);
+  else verLista(tabla, op, extra);
+  window.scrollTo(0, 0);
+}
+const cargando = t => `<div class="carga"><div class="giro"></div>${esc(t || 'Cargando…')}</div>`;
+
+/* =====================================================================
+   9. LISTADOS (listar · modificar · eliminar)
+   ===================================================================== */
+async function verLista(tabla, modo, extra) {
+  const cfg = T[tabla];
+  const st = S.lista[tabla] = Object.assign({ pagina: 1, buscar: '', ordenarPor: '', orden: 'asc', filtros: {} }, S.lista[tabla] || {}, extra || {});
+  const titulos = { listar: cfg.titulo, modificar: 'Modificar ' + cfg.sing, eliminar: 'Eliminar ' + cfg.sing };
+  const ayudas = { modificar: 'Seleccione el registro que desea modificar.', eliminar: 'Seleccione el registro que desea eliminar. Se guardará una copia en la papelera de la hoja.' };
+  const filtroTxt = Object.entries(st.filtros).map(([c, v]) => `${c}: ${v}`).join(', ');
+  $('#main').innerHTML = `
+    <div class="cab"><h1>${esc(titulos[modo])}</h1><span class="etq" id="lsTotal">…</span>
+      <div class="der"><button class="btn" id="lsRef" title="Actualizar">${ic('refresh')}Actualizar</button>
+      <button class="btn p" id="lsNuevo">${ic('plus')}${esc(nuevoTxt(cfg))}</button></div></div>
+    ${ayudas[modo] ? `<p class="ayuda">${ayudas[modo]}</p>` : ''}
+    <div class="barra"><div class="caja">${ic('search')}<input id="lsBuscar" placeholder="Buscar en ${esc(cfg.titulo.toLowerCase())}" value="${esc(st.buscar)}" aria-label="Buscar"></div>
+      ${filtroTxt ? `<button class="btn" id="lsQuitarF">${ic('x')}Filtro: ${esc(filtroTxt)}</button>` : ''}</div>
+    <div class="tabla-w" id="lsTabla">${cargando()}</div>
+    <div class="pag" id="lsPag"></div>`;
+  $('#lsNuevo').onclick = () => ir(tabla, 'agregar');
+  $('#lsRef').onclick = () => verLista(tabla, modo);
+  if ($('#lsQuitarF')) $('#lsQuitarF').onclick = () => { st.filtros = {}; st.pagina = 1; verLista(tabla, modo); };
+  let tm; $('#lsBuscar').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { st.buscar = e.target.value.trim(); st.pagina = 1; cargarFilas(tabla, modo); }, 350); };
+  cargarFilas(tabla, modo);
+}
+
+async function cargarFilas(tabla, modo) {
+  const cfg = T[tabla], st = S.lista[tabla], caja = $('#lsTabla');
+  if (!caja) return;
+  caja.innerHTML = cargando();
+  try {
+    const r = await api('listar', { tabla, opciones: { pagina: st.pagina, tamano: TAM_PAGINA, buscar: st.buscar, ordenarPor: st.ordenarPor, orden: st.orden, filtros: st.filtros } });
+    if (!$('#lsTabla') || S.vista.tabla !== tabla) return;
+    $('#lsTotal').textContent = r.total + (r.total === 1 ? ' registro' : ' registros');
+    if (!r.registros.length) {
+      caja.innerHTML = `<div class="vacio"><b>${st.buscar || Object.keys(st.filtros).length ? 'Sin resultados' : 'Todavía no hay registros'}</b>${st.buscar ? 'Pruebe con otra búsqueda.' : 'Agregue el primero con el botón “Nuevo”.'}</div>`;
+      $('#lsPag').innerHTML = ''; return;
+    }
+    const sel = modo !== 'listar';
+    caja.innerHTML = `<table><thead><tr>${cfg.cols.map(c => `<th data-c="${c}" class="${esNum(tabla, c) ? 'n' : ''}">${esc(campo(tabla, c).l.replace(/ \(.*\)/, ''))}${st.ordenarPor === c ? ` <span class="ord">${st.orden === 'asc' ? '▲' : '▼'}</span>` : ''}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${r.registros.map((reg, i) => `<tr data-i="${i}" class="${sel ? 'sel' : ''}">${cfg.cols.map(c => `<td class="${esNum(tabla, c) ? 'n' : ''}">${fmtCelda(tabla, c, reg[c])}</td>`).join('')}
+        <td class="acc">${modo === 'eliminar' ? `<button class="ib del" data-a="del" data-i="${i}" aria-label="Eliminar">${ic('trash')}</button>`
+          : `<button class="ib" data-a="edit" data-i="${i}" aria-label="Modificar">${ic('edit')}</button>${esAdmin() && modo === 'listar' ? `<button class="ib del" data-a="del" data-i="${i}" aria-label="Eliminar">${ic('trash')}</button>` : ''}`}</td></tr>`).join('')}</tbody></table>`;
+    caja.querySelectorAll('th[data-c]').forEach(th => th.onclick = () => {
+      const c = th.dataset.c; st.orden = st.ordenarPor === c && st.orden === 'asc' ? 'desc' : 'asc'; st.ordenarPor = c; cargarFilas(tabla, modo); });
+    caja.querySelectorAll('tbody tr').forEach(tr => tr.onclick = ev => {
+      const b = ev.target.closest('button'), reg = r.registros[+tr.dataset.i];
+      if (b && b.dataset.a === 'del') return confirmarEliminar(tabla, reg, modo);
+      if (b && b.dataset.a === 'edit') return verForm(tabla, reg);
+      if (modo === 'modificar') verForm(tabla, reg); else if (modo === 'eliminar') confirmarEliminar(tabla, reg, modo);
+    });
+    $('#lsPag').innerHTML = `<span>Página ${r.pagina} de ${r.totalPaginas}</span><div>
+      <button class="btn" id="pgA" ${r.pagina <= 1 ? 'disabled' : ''} aria-label="Página anterior">${ic('left')}</button>
+      <button class="btn" id="pgS" ${r.pagina >= r.totalPaginas ? 'disabled' : ''} aria-label="Página siguiente">${ic('right')}</button></div>`;
+    $('#pgA').onclick = () => { st.pagina = r.pagina - 1; cargarFilas(tabla, modo); };
+    $('#pgS').onclick = () => { st.pagina = r.pagina + 1; cargarFilas(tabla, modo); };
+  } catch (e) {
+    caja.innerHTML = `<div class="vacio"><b>No se pudo cargar la información</b>${esc(e.message)}</div>`;
+  }
+}
+
+/* =====================================================================
+   10. FORMULARIOS (agregar · modificar)
+   ===================================================================== */
+async function cargarRef(tabla) {
+  if (S.refs[tabla]) return S.refs[tabla];
+  const r = await api('listar', { tabla, opciones: { tamano: 500, ordenarPor: T[tabla].claves[0] } });
+  return (S.refs[tabla] = r.registros);
+}
+function opcionesRef(c, regs, valor) {
+  let items;
+  if (c.ref === 'Pedidos') { const vis = {}; items = regs.filter(r => !vis[r.PedidoID] && (vis[r.PedidoID] = 1)).map(r => [r.PedidoID, r.PedidoID + ' · ' + r.ClienteID]); }
+  else { const k = T[c.ref].claves[0], n = { Clientes: 'Nombre_RazonSocial', Productos: 'NombreProducto', Proveedores: 'RazonSocial' }[c.ref]; items = regs.map(r => [r[k], r[k] + ' · ' + r[n]]); }
+  if (valor && !items.some(i => i[0] === valor)) items.unshift([valor, valor]);
+  return '<option value="">Seleccione…</option>' + items.map(i => `<option value="${esc(i[0])}" ${i[0] === valor ? 'selected' : ''}>${esc(i[1])}</option>`).join('');
+}
+
+async function verForm(tabla, reg) {
+  const cfg = T[tabla], nuevo = !reg, origen = S.vista.op === 'agregar' ? 'listar' : S.vista.op;
+  if (!nuevo && S.vista.op !== 'modificar') { S.vista = { tabla, op: 'modificar' }; marcarMenu(tabla, 'modificar'); }
+  $('#main').innerHTML = cargando('Preparando el formulario…');
+  try { await Promise.all([...new Set(cfg.campos.filter(c => c.t === 'ref').map(c => c.ref))].map(cargarRef)); }
+  catch (e) { $('#main').innerHTML = `<div class="vacio"><b>No se pudo preparar el formulario</b>${esc(e.message)}</div>`; return; }
+  const v = reg || {};
+  const html = c => {
+    const esClave = cfg.claves.includes(c.n), soloLect = c.calc || (!nuevo && esClave) || (nuevo && c.auto);
+    let val = v[c.n] ?? '';
+    if (nuevo && c.t === 'date' && /^Fecha(Registro|Pedido|Compra|Emision|Ingreso)?$/.test(c.n)) val = hoy();
+    if (nuevo && c.n === 'Estado' && c.op) val = c.op.includes('Activo') ? 'Activo' : c.op.includes('Pendiente') ? 'Pendiente' : '';
+    if (nuevo && c.n === 'TasaImpuesto') val = 0.15;
+    if (c.t === 'percent' && val !== '') val = red(tasa(val) * 100);
+    const req = c.req && !soloLect && !(c.t === 'password' && !nuevo);
+    const lbl = `<label for="f_${c.n}">${esc(c.l)}${req ? ' <span class="req">*</span>' : ''}</label>`;
+    let ctl;
+    if (nuevo && c.auto) ctl = `<input id="f_${c.n}" readonly value="Se genera automáticamente">`;
+    else if (soloLect) ctl = `<input id="f_${c.n}" name="${c.n}" readonly value="${esc(c.t === 'money' && val !== '' ? lps(val) : val)}">`;
+    else if (c.t === 'select') ctl = `<select id="f_${c.n}" name="${c.n}"><option value="">Seleccione…</option>${(c.op.includes(val) || !val ? c.op : [val].concat(c.op)).map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    else if (c.t === 'ref') ctl = `<select id="f_${c.n}" name="${c.n}">${opcionesRef(c, S.refs[c.ref], val)}</select>`;
+    else if (c.t === 'textarea') ctl = `<textarea id="f_${c.n}" name="${c.n}">${esc(val)}</textarea>`;
+    else {
+      const tp = { money: 'number', number: 'number', percent: 'number', date: 'date', email: 'email', tel: 'tel', password: 'password' }[c.t] || 'text';
+      const st = c.t === 'money' ? 'step="0.01" min="0"' : c.t === 'percent' ? 'step="0.1" min="0" max="100"' : c.t === 'number' ? 'step="any" min="0"' : '';
+      ctl = `<input id="f_${c.n}" name="${c.n}" type="${tp}" ${st} value="${esc(c.t === 'password' ? '' : val)}" ${c.t === 'password' ? 'autocomplete="new-password"' : ''} ${c.opc ? 'placeholder="Nuevo (automático)"' : ''}>`;
+    }
+    return `<div class="campo ${c.ancho ? 'ancho' : ''}">${lbl}${ctl}${c.ayuda ? `<small>${esc(c.ayuda)}</small>` : ''}<div class="err oculto" id="e_${c.n}"></div></div>`;
+  };
+  const normales = cfg.campos.filter(c => !c.calc), calcs = cfg.campos.filter(c => c.calc);
+  $('#main').innerHTML = `
+    <div class="cab"><h1>${esc(nuevo ? nuevoTxt(cfg) : 'Modificar ' + cfg.sing)}</h1>
+      ${!nuevo ? `<span class="etq">${esc(cfg.claves.map(k => v[k]).join(' / '))}</span>` : ''}</div>
+    <form class="form" id="frm" novalidate><div class="rejilla">
+      ${normales.map(html).join('')}
+      ${calcs.length ? `<div class="sep">Valores calculados automáticamente</div>${calcs.map(html).join('')}` : ''}
+    </div>
+    <div class="form-pie"><button type="button" class="btn" id="fCancelar">Cancelar</button><button type="submit" class="btn p" id="fGuardar">${ic('save')}${nuevo ? 'Guardar' : 'Guardar cambios'}</button></div></form>`;
+  const frm = $('#frm');
+  const valores = () => { const o = {}; cfg.campos.forEach(c => { const el = frm.elements[c.n]; if (el && !el.readOnly) o[c.n] = el.value; }); return o; };
+  const previa = () => {
+    if (!cfg.calc) return; const r = Object.assign({}, v, valores());
+    ['Descuento','TasaImpuesto'].forEach(k => { if (r[k] !== undefined && r[k] !== '') r[k] = num(r[k]) / 100; });
+    CALC[cfg.calc](r); calcs.forEach(c => { const el = $('#f_' + c.n); if (el) el.value = lps(r[c.n]); });
+  };
+  frm.addEventListener('input', previa); frm.addEventListener('change', previa); previa();
+  // Autocompletar precio, costo e impuesto al elegir producto
+  const prod = frm.elements.ProductoID;
+  if (prod && !prod.readOnly) prod.addEventListener('change', () => {
+    const p = (S.refs.Productos || []).find(x => x.ProductoID === prod.value); if (!p) return;
+    if (frm.elements.PrecioUnitario) frm.elements.PrecioUnitario.value = p.PrecioVenta;
+    if (frm.elements.CostoUnitario) frm.elements.CostoUnitario.value = p.CostoUnitario;
+    if (frm.elements.TasaImpuesto) frm.elements.TasaImpuesto.value = p.Impuesto === 'Exento' ? 0 : 15;
+    if (frm.elements.ProveedorID && !frm.elements.ProveedorID.value) frm.elements.ProveedorID.value = p.ProveedorPrincipalID;
+    previa();
+  });
+  frm.addEventListener('input', e => { const er = $('#e_' + e.target.name); if (er) er.classList.add('oculto'); });
+  $('#fCancelar').onclick = () => ir(tabla, nuevo ? 'listar' : origen);
+  frm.onsubmit = async ev => {
+    ev.preventDefault();
+    const val = valores(); let ok = true;
+    cfg.campos.forEach(c => {
+      const el = frm.elements[c.n]; if (!el || el.readOnly) return;
+      let m = '';
+      const x = String(val[c.n] ?? '').trim();
+      if (c.req && !x && !(c.t === 'password' && !nuevo)) m = 'Este campo es obligatorio.';
+      else if (c.t === 'email' && x && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) m = 'Escriba un correo válido.';
+      else if (['money','number','percent'].includes(c.t) && x && (isNaN(+x) || +x < 0)) m = 'Escriba un número válido.';
+      else if (c.t === 'percent' && x && +x > 100) m = 'El porcentaje no puede ser mayor que 100.';
+      else if (c.t === 'password' && x && x.length < 6) m = 'Mínimo 6 caracteres.';
+      const er = $('#e_' + c.n); if (m) { ok = false; er.textContent = m; er.classList.remove('oculto'); }
+    });
+    if (!ok) { toast('Revise los campos marcados.', 'mal'); return; }
+    const datos = {};
+    cfg.campos.forEach(c => {
+      if (!(c.n in val) || c.calc) return; let x = String(val[c.n]).trim();
+      if (!nuevo && cfg.claves.includes(c.n)) return;
+      if (c.t === 'password' && !x) return;
+      if (c.opc && !x) return;
+      if (['money','number'].includes(c.t)) datos[c.n] = x === '' ? '' : +x;
+      else if (c.t === 'percent') datos[c.n] = x === '' ? '' : red(+x / 100 * 10000) / 10000;
+      else datos[c.n] = c.opc ? x.toUpperCase() : x;
+    });
+    const b = $('#fGuardar'); b.disabled = true;
+    try {
+      const id = cfg.claves.length > 1 ? Object.fromEntries(cfg.claves.map(k => [k, v[k]])) : v[cfg.claves[0]];
+      const r = nuevo ? await api('agregar', { tabla, datos }) : await api('modificar', { tabla, id, datos });
+      delete S.refs[tabla];
+      toast((nuevo ? 'Registro creado: ' : 'Cambios guardados: ') + cfg.claves.map(k => r.registro[k]).join(' / '));
+      ir(tabla, 'listar');
+    } catch (e) { toast(e.message, 'mal'); b.disabled = false; }
+  };
+  const primero = frm.querySelector('input:not([readonly]),select'); if (primero) primero.focus();
+}
+
+/* =====================================================================
+   11. ELIMINAR (con confirmación)
+   ===================================================================== */
+function confirmarEliminar(tabla, reg, modo) {
+  if (!esAdmin()) { toast('Su rol no tiene permiso para eliminar.', 'mal'); return; }
+  const cfg = T[tabla], clave = cfg.claves.map(k => reg[k]).join(' / ');
+  const nombre = reg.Nombre_RazonSocial || reg.NombreProducto || reg.RazonSocial || reg.Descripcion || reg.NombreUsuario || '';
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><h3 id="mdT">¿Eliminar ${esc(cfg.sing)}?</h3>
+    <p><b>${esc(clave)}</b>${nombre ? ' · ' + esc(nombre) : ''}</p>
+    <p style="color:var(--gris);font-size:14px">El registro se quitará de la hoja y se guardará una copia en la papelera. Si otras hojas dependen de él, el sistema no permitirá eliminarlo.</p>
+    <div class="form-pie"><button class="btn" id="mdNo">Cancelar</button><button class="btn p" id="mdSi">${ic('trash')}Eliminar</button></div></div>`;
+  document.body.appendChild(velo);
+  const cerrar = () => { velo.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') cerrar(); }; document.addEventListener('keydown', esc_);
+  velo.onclick = e => { if (e.target === velo) cerrar(); };
+  $('#mdNo').onclick = cerrar; $('#mdNo').focus();
+  $('#mdSi').onclick = async () => {
+    $('#mdSi').disabled = true;
+    try {
+      const id = cfg.claves.length > 1 ? Object.fromEntries(cfg.claves.map(k => [k, reg[k]])) : reg[cfg.claves[0]];
+      await api('eliminar', { tabla, id }); delete S.refs[tabla];
+      cerrar(); toast('Registro eliminado: ' + clave); cargarFilas(tabla, modo);
+    } catch (e) { cerrar(); toast(e.message, 'mal'); }
+  };
+}
+
+/* =====================================================================
+   12. TABLERO FINANCIERO (solo Administrador)
+   ===================================================================== */
+async function verTablero() {
+  if (!esAdmin()) { ir('Clientes', 'listar'); return; }
+  cerrarNavMovil(); S.vista = { tabla: null, op: 'tablero' }; marcarMenu(null, null);
+  document.querySelectorAll('.m-ops').forEach(o => o.classList.remove('abierto')); document.querySelectorAll('.m-seg').forEach(o => o.classList.remove('abierto'));
+  $('#main').innerHTML = `<div class="cab"><h1>Tablero financiero</h1><div class="der"><button class="btn" id="tbRef">${ic('refresh')}Actualizar</button></div></div><div id="tbCuerpo">${cargando('Calculando cifras…')}</div>`;
+  $('#tbRef').onclick = verTablero;
+  try {
+    const q = t => api('listar', { tabla: t, opciones: { tamano: 500 } }).then(r => r.registros);
+    const [fac, ped, gas, cli] = await Promise.all([q('Facturas'), q('Pedidos'), q('Gastos'), q('Clientes')]);
+    if (S.vista.op !== 'tablero') return;
+    const suma = (a, c) => a.reduce((s, r) => s + num(r[c]), 0);
+    const facturado = suma(fac, 'TotalFactura'), cobrado = suma(fac, 'MontoPagado'), porCobrar = suma(fac, 'SaldoPendiente'), gastos = suma(gas, 'Total');
+    const abiertas = fac.filter(r => num(r.SaldoPendiente) > 0.005).length;
+    // ventas vs gastos por mes (últimos 12 meses con datos)
+    const m = {};
+    ped.forEach(r => { const k = String(r.FechaPedido).slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) (m[k] = m[k] || { v: 0, g: 0 }).v += num(r.TotalLinea); });
+    gas.forEach(r => { const k = String(r.Fecha).slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) (m[k] = m[k] || { v: 0, g: 0 }).g += num(r.Total); });
+    const meses = Object.keys(m).sort().slice(-12), tope = Math.max(1, ...meses.map(k => Math.max(m[k].v, m[k].g)));
+    const ventasTot = meses.reduce((s, k) => s + m[k].v, 0);
+    // cartera por estado
+    const est = {}; fac.forEach(r => { const e = r.Estado || 'Sin estado'; est[e] = (est[e] || 0) + 1; });
+    const ordenE = ['Pagada','Parcial','Vencida'].concat(Object.keys(est).filter(e => !['Pagada','Parcial','Vencida'].includes(e)));
+    const colorE = { Pagada: '#F5F5F1', Parcial: '#B20710', Vencida: '#E50914' };
+    const saldoCli = {}; fac.forEach(r => { saldoCli[r.ClienteID] = (saldoCli[r.ClienteID] || 0) + num(r.SaldoPendiente); });
+    const top = Object.entries(saldoCli).sort((a, b) => b[1] - a[1])[0];
+    const nomCli = id => (cli.find(c => c.ClienteID === id) || {}).Nombre_RazonSocial || id;
+    const vencidas = est.Vencida || 0;
+    const pt = $('#hPunto'); pt.textContent = vencidas; pt.classList.toggle('oculto', !vencidas);
+    $('#tbCuerpo').innerHTML = `
+      <div class="kpis">
+        <div class="kpi r"><div class="k1">Total facturado</div><div class="k2">${esc(lpsCorto(facturado))}</div><div class="k3">${fac.length} facturas</div></div>
+        <div class="kpi"><div class="k1">Cobrado</div><div class="k2">${esc(lpsCorto(cobrado))}</div><div class="k3">${facturado ? (cobrado / facturado * 100).toFixed(1) : '0.0'} % del total facturado</div></div>
+        <div class="kpi r"><div class="k1">Por cobrar</div><div class="k2">${esc(lpsCorto(porCobrar))}</div><div class="k3">${abiertas} ${abiertas === 1 ? 'factura abierta' : 'facturas abiertas'}</div></div>
+        <div class="kpi"><div class="k1">Gastos</div><div class="k2">${esc(lpsCorto(gastos))}</div><div class="k3">${gas.length} registros</div></div>
+      </div>
+      <div class="pan2">
+        <div class="panel"><h3>Ventas vs. gastos por mes</h3>
+          ${meses.length ? `<div class="barras" id="barras">${meses.map(k => `<div class="mes" data-k="${k}"><div class="par"><div class="v" style="height:${m[k].v / tope * 100}%"></div><div class="g" style="height:${m[k].g / tope * 100}%"></div></div></div>`).join('')}</div>
+          <div class="meses">${meses.map(k => `<span>${MESES[+k.slice(5) - 1]}${meses.length > 1 && k.slice(0, 4) !== meses[meses.length - 1].slice(0, 4) ? ' ' + k.slice(2, 4) : ''}</span>`).join('')}</div>
+          <div class="ley"><span><i style="background:#E50914"></i>Ventas · ${esc(lpsCorto(ventasTot))}</span><span><i style="background:#5c5c5c"></i>Gastos</span></div>` : '<div class="vacio">Todavía no hay pedidos ni gastos con fecha.</div>'}
+        </div>
+        <div class="panel"><h3>Cartera de facturas por estado</h3>
+          <div class="apilada">${ordenE.filter(e => est[e]).map(e => `<div style="width:${est[e] / fac.length * 100}%;background:${colorE[e] || '#6b6b6b'}" title="${esc(e)}"></div>`).join('')}</div>
+          ${ordenE.filter(e => est[e] || colorE[e]).map(e => `<div class="fila-e"><span style="color:${e === 'Pagada' ? 'var(--blanco)' : colorE[e] || 'var(--gris)'}">${esc(e === 'Pagada' ? 'Pagadas' : e === 'Parcial' ? 'Parciales' : e === 'Vencida' ? 'Vencidas' : e)}</span><span>${est[e] || 0}</span></div>`).join('')}
+          <div class="nota">${top && top[1] > 0.005 ? `Mayor saldo pendiente: <b style="color:var(--blanco);font-weight:500">${esc(nomCli(top[0]))}</b> · ${esc(lps(top[1]))}` : 'No hay saldos pendientes.'}</div>
+          ${vencidas ? `<button class="btn" style="margin-top:14px" id="tbVenc">Ver facturas vencidas</button>` : ''}
+        </div>
+      </div>`;
+    if ($('#tbVenc')) $('#tbVenc').onclick = () => verVencidas();
+    const bar = $('#barras');
+    if (bar) { const tip = document.createElement('div'); tip.className = 'tip oculto'; document.body.appendChild(tip);
+      bar.querySelectorAll('.mes').forEach(el => {
+        el.onmousemove = ev => { const k = el.dataset.k; tip.innerHTML = `<b>${MESES[+k.slice(5) - 1]} ${k.slice(0, 4)}</b><br>Ventas: ${esc(lps(m[k].v))}<br>Gastos: ${esc(lps(m[k].g))}`;
+          tip.classList.remove('oculto'); tip.style.left = Math.min(ev.pageX + 12, innerWidth - 190) + 'px'; tip.style.top = ev.pageY + 12 + 'px'; };
+        el.onmouseleave = () => tip.classList.add('oculto'); });
+      new MutationObserver((_, o) => { if (!document.body.contains(bar)) { tip.remove(); o.disconnect(); } }).observe($('#main'), { childList: true });
+    }
+  } catch (e) { $('#tbCuerpo').innerHTML = `<div class="vacio"><b>No se pudo calcular el tablero</b>${esc(e.message)}</div>`; }
+}
+function verVencidas() { S.lista.Facturas = { pagina: 1, buscar: '', ordenarPor: '', orden: 'asc', filtros: { Estado: 'Vencida' } }; ir('Facturas', 'listar'); }
+
+/* =====================================================================
+   13. EVENTOS
+   ===================================================================== */
+pintarIconos();
+$('#logoGrande').outerHTML = logo(120); $('#logoChico').outerHTML = logo(34);
+if (!DEMO_HABILITADO) $('#cajaDemo').remove();
+const recordado = leer('sgd_usuario'); if (recordado) { $('#lgUsuario').value = recordado; $('#lgRecordar').checked = true; }
+$('#formLogin').addEventListener('submit', entrar);
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => entrarDemo(b.dataset.demo));
+$('#btnOjo').onclick = () => { const c = $('#lgClave'), ver = c.type === 'password'; c.type = ver ? 'text' : 'password'; $('#btnOjo').setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); };
+$('#btnOlvido').onclick = () => msgLogin('Contacte al administrador del sistema para restablecer su contraseña.', 'info');
+['#lgUsuario', '#lgClave'].forEach(s => $(s).addEventListener('input', () => { if ($('#lgMsg').classList.contains('aviso') && !$('#lgMsg').classList.contains('info')) msgLogin(''); }));
+
+$('#nav').onclick = e => {
+  const op = e.target.closest('.m-op'); if (op) return ir(op.dataset.t, op.dataset.op);
+  const seg = e.target.closest('.m-seg'); if (seg) abrirSeg(seg.dataset.seg);
+};
+$('#btnMenu').onclick = () => { $('#nav').classList.toggle('ver'); $('#cortina').classList.toggle('ver'); };
+$('#cortina').onclick = cerrarNavMovil;
+$('#marca').onclick = irInicio; $('#hInicio').onclick = irInicio;
+$('#hTablero').onclick = verTablero;
+$('#hNuevo').onclick = () => ir(S.vista && S.vista.tabla ? S.vista.tabla : 'Clientes', 'agregar');
+$('#hBuscar').onclick = () => { const b = $('#lsBuscar'); if (b) b.focus(); else { ir(S.vista && S.vista.tabla ? S.vista.tabla : 'Clientes', 'listar'); setTimeout(() => $('#lsBuscar') && $('#lsBuscar').focus(), 50); } };
+$('#hAvisos').onclick = () => { const n = +$('#hPunto').textContent || 0; if (n) verVencidas(); else toast('No hay facturas vencidas.'); };
+$('#hUsuario').onclick = e => { e.stopPropagation(); $('#menuUsr').classList.toggle('oculto'); };
+document.addEventListener('click', e => { if (!e.target.closest('#menuUsr')) $('#menuUsr').classList.add('oculto'); });
+$('#btnSalir').onclick = () => cerrarSesion(false);
+
+// Retomar una sesión abierta en esta pestaña
+const prev = sesLeer(); if (prev && prev.token && !prev.demo) iniciarPortal(prev);
+}
+</script>
+</body>
+</html>
